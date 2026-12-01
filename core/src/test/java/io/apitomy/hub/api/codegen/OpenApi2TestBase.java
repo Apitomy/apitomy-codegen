@@ -60,8 +60,8 @@ class OpenApi2TestBase {
                     }
 
                     Assert.assertEquals("Expected vs. actual failed for entry: " + name,
-                            normalizeQuarkusPlatformVersion(normalizeJdkVersion(normalizeLines(expected), name), name),
-                            normalizeQuarkusPlatformVersion(normalizeLines(actual), name));
+                            normalizeImageTags(normalizeVersionProperties(normalizeJdkVersion(normalizeLines(expected), name), name), name),
+                            normalizeImageTags(normalizeVersionProperties(normalizeLines(actual), name), name));
                 }
                 zipEntry = zipInputStream.getNextEntry();
             }
@@ -83,11 +83,42 @@ class OpenApi2TestBase {
         return content;
     }
 
-    private static String normalizeQuarkusPlatformVersion(String content, String fileName) {
+    /**
+     * Replaces the values of all version properties in generated pom.xml files with a placeholder so that
+     * dependency bumps (e.g. via Renovate) do not require updating every expected test fixture. Matches
+     * properties named either {@code version.*} (e.g. {@code version.com.fasterxml.jackson.annotations}) or
+     * {@code *.version} (e.g. {@code quarkus.platform.version}). Plain {@code <version>} elements are left
+     * untouched, since project and dependency versions are part of what the tests verify.
+     *
+     * @param content the file content
+     * @param fileName the name of the file being compared
+     * @return the normalized content
+     */
+    private static String normalizeVersionProperties(String content, String fileName) {
         if (fileName.endsWith("pom.xml")) {
             content = content.replaceAll(
-                    "(<quarkus.platform.version>)[^<]+(</quarkus.platform.version>)",
-                    "$1QUARKUS_VERSION$2");
+                    "<(version\\.[\\w.-]+|[\\w.-]+\\.version)>[^<]*</\\1>",
+                    "<$1>VERSION</$1>");
+        }
+        return content;
+    }
+
+    /**
+     * Replaces the tags of all container image references in generated Dockerfiles with a placeholder so
+     * that base image updates (e.g. a Quarkus bump moving {@code ubi9/ubi-minimal:9.7} to {@code 9.9}) do
+     * not require updating every expected test fixture. Only references that include a registry or
+     * namespace path (e.g. {@code registry.access.redhat.com/ubi9/ubi-minimal:9.7}) and a tag starting with
+     * a digit are normalized. Image names themselves are left untouched.
+     *
+     * @param content the file content
+     * @param fileName the name of the file being compared
+     * @return the normalized content
+     */
+    private static String normalizeImageTags(String content, String fileName) {
+        if (fileName.startsWith("src/main/docker/Dockerfile")) {
+            content = content.replaceAll(
+                    "([\\w.-]+(?:/[\\w.-]+)+):\\d[\\w.-]*",
+                    "$1:VERSION");
         }
         return content;
     }
