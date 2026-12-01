@@ -60,8 +60,8 @@ class OpenApi2TestBase {
                     }
 
                     Assert.assertEquals("Expected vs. actual failed for entry: " + name,
-                            normalizeVersionProperties(normalizeJdkVersion(normalizeLines(expected), name), name),
-                            normalizeVersionProperties(normalizeLines(actual), name));
+                            normalizeImageTags(normalizeVersionProperties(normalizeJdkVersion(normalizeLines(expected), name), name), name),
+                            normalizeImageTags(normalizeVersionProperties(normalizeLines(actual), name), name));
                 }
                 zipEntry = zipInputStream.getNextEntry();
             }
@@ -99,6 +99,26 @@ class OpenApi2TestBase {
             content = content.replaceAll(
                     "<(version\\.[\\w.-]+|[\\w.-]+\\.version)>[^<]*</\\1>",
                     "<$1>VERSION</$1>");
+        }
+        return content;
+    }
+
+    /**
+     * Replaces the tags of all container image references in generated Dockerfiles with a placeholder so
+     * that base image updates (e.g. a Quarkus bump moving {@code ubi9/ubi-minimal:9.7} to {@code 9.9}) do
+     * not require updating every expected test fixture. Only references that include a registry or
+     * namespace path (e.g. {@code registry.access.redhat.com/ubi9/ubi-minimal:9.7}) and a tag starting with
+     * a digit are normalized. Image names themselves are left untouched.
+     *
+     * @param content the file content
+     * @param fileName the name of the file being compared
+     * @return the normalized content
+     */
+    private static String normalizeImageTags(String content, String fileName) {
+        if (fileName.startsWith("src/main/docker/Dockerfile")) {
+            content = content.replaceAll(
+                    "([\\w.-]+(?:/[\\w.-]+)+):\\d[\\w.-]*",
+                    "$1:VERSION");
         }
         return content;
     }
