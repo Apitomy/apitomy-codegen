@@ -60,8 +60,8 @@ class OpenApi2TestBase {
                     }
 
                     Assert.assertEquals("Expected vs. actual failed for entry: " + name,
-                            normalizeQuarkusPlatformVersion(normalizeJdkVersion(normalizeLines(expected), name), name),
-                            normalizeQuarkusPlatformVersion(normalizeLines(actual), name));
+                            normalizeVersionProperties(normalizeJdkVersion(normalizeLines(expected), name), name),
+                            normalizeVersionProperties(normalizeLines(actual), name));
                 }
                 zipEntry = zipInputStream.getNextEntry();
             }
@@ -83,11 +83,22 @@ class OpenApi2TestBase {
         return content;
     }
 
-    private static String normalizeQuarkusPlatformVersion(String content, String fileName) {
+    /**
+     * Replaces the values of all version properties in generated pom.xml files with a placeholder so that
+     * dependency bumps (e.g. via Renovate) do not require updating every expected test fixture. Matches
+     * properties named either {@code version.*} (e.g. {@code version.com.fasterxml.jackson.annotations}) or
+     * {@code *.version} (e.g. {@code quarkus.platform.version}). Plain {@code <version>} elements are left
+     * untouched, since project and dependency versions are part of what the tests verify.
+     *
+     * @param content the file content
+     * @param fileName the name of the file being compared
+     * @return the normalized content
+     */
+    private static String normalizeVersionProperties(String content, String fileName) {
         if (fileName.endsWith("pom.xml")) {
             content = content.replaceAll(
-                    "(<quarkus.platform.version>)[^<]+(</quarkus.platform.version>)",
-                    "$1QUARKUS_VERSION$2");
+                    "<(version\\.[\\w.-]+|[\\w.-]+\\.version)>[^<]*</\\1>",
+                    "<$1>VERSION</$1>");
         }
         return content;
     }
