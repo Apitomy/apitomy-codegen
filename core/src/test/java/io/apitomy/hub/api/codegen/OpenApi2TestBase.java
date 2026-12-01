@@ -60,8 +60,8 @@ class OpenApi2TestBase {
                     }
 
                     Assert.assertEquals("Expected vs. actual failed for entry: " + name,
-                            normalizeQuarkusPlatformVersion(normalizeJdkVersion(normalizeLines(expected), name), name),
-                            normalizeQuarkusPlatformVersion(normalizeLines(actual), name));
+                            normalizeJacksonVersion(normalizeQuarkusPlatformVersion(normalizeJdkVersion(normalizeLines(expected), name), name), name),
+                            normalizeJacksonVersion(normalizeQuarkusPlatformVersion(normalizeLines(actual), name), name));
                 }
                 zipEntry = zipInputStream.getNextEntry();
             }
@@ -88,6 +88,23 @@ class OpenApi2TestBase {
             content = content.replaceAll(
                     "(<quarkus.platform.version>)[^<]+(</quarkus.platform.version>)",
                     "$1QUARKUS_VERSION$2");
+        }
+        return content;
+    }
+
+    /**
+     * Replaces the Jackson annotations version in generated pom.xml files with a placeholder so that
+     * Jackson dependency bumps (e.g. via Renovate) do not require updating every expected test fixture.
+     *
+     * @param content the file content
+     * @param fileName the name of the file being compared
+     * @return the normalized content
+     */
+    private static String normalizeJacksonVersion(String content, String fileName) {
+        if (fileName.endsWith("pom.xml")) {
+            content = content.replaceAll(
+                    "(<version.com.fasterxml.jackson.annotations>)[^<]+(</version.com.fasterxml.jackson.annotations>)",
+                    "$1JACKSON_VERSION$2");
         }
         return content;
     }
