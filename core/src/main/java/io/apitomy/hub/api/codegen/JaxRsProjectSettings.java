@@ -33,6 +33,8 @@ public class JaxRsProjectSettings {
     public String javaPackage = "org.example.api";
     public String classNamePrefix = "";
     public String classNameSuffix = "";
+    public String modelNamePrefix = "";
+    public String modelNameSuffix = "";
     public String genericReturnType = null;
     protected boolean useJsr303 = false;
     protected boolean generateBuilders = false;
@@ -171,6 +173,28 @@ public class JaxRsProjectSettings {
 
     public void setClassNameSuffix(String classNameSuffix) {
         this.classNameSuffix = classNameSuffix;
+    }
+
+    /**
+     * @return the prefix added only to generated bean (model) class names
+     */
+    public String getModelNamePrefix() {
+        return modelNamePrefix == null ? "" : modelNamePrefix;
+    }
+
+    public void setModelNamePrefix(String modelNamePrefix) {
+        this.modelNamePrefix = modelNamePrefix;
+    }
+
+    /**
+     * @return the suffix added only to generated bean (model) class names
+     */
+    public String getModelNameSuffix() {
+        return modelNameSuffix == null ? "" : modelNameSuffix;
+    }
+
+    public void setModelNameSuffix(String modelNameSuffix) {
+        this.modelNameSuffix = modelNameSuffix;
     }
 
     public String getGenericReturnType() {

@@ -83,6 +83,8 @@ Configuration block controlling what code is generated and how. See the [Configu
     <genericReturnType>org.jboss.resteasy.reactive.RestResponse</genericReturnType>
     <classNamePrefix></classNamePrefix>
     <classNameSuffix></classNameSuffix>
+    <modelNamePrefix></modelNamePrefix>
+    <modelNameSuffix></modelNameSuffix>
     <useJsr303>true</useJsr303>
     <generateBuilders>false</generateBuilders>
     <capitalizeEnumValues>true</capitalizeEnumValues>

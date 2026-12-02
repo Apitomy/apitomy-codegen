@@ -82,12 +82,22 @@ public final class CodegenUtil {
                 pname = CodegenUtil.schemaToPackageName(definition, pname);
             }
         }
-        cname = toClassName(settings, cname);
+        cname = toBeanClassName(settings, cname);
         return pname + "." + StringUtils.capitalize(cname);
     }
 
     public static String toClassName(JaxRsProjectSettings settings, String name) {
         return settings.getClassNamePrefix() + StringUtils.capitalize(sanitizeClassName(name)) + settings.getClassNameSuffix();
+    }
+
+    /**
+     * Returns the class name of a generated bean (model). On top of the class name prefix/suffix that
+     * applies to every generated class, beans also get the bean-only prefix/suffix.
+     */
+    public static String toBeanClassName(JaxRsProjectSettings settings, String name) {
+        return settings.getClassNamePrefix() + settings.getModelNamePrefix()
+                + StringUtils.capitalize(sanitizeClassName(name))
+                + settings.getModelNameSuffix() + settings.getClassNameSuffix();
     }
 
     public static String sanitizeClassName(final String name) {

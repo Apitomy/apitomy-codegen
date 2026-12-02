@@ -37,6 +37,8 @@ All properties are configured inside the `<projectSettings>` element of the Mave
 | [`genericReturnType`](#genericreturntype) | `String` | `null` | Wrap return types in a custom generic type |
 | [`classNamePrefix`](#classnameprefix) | `String` | `""` | Prefix added to all generated class names |
 | [`classNameSuffix`](#classnamesuffix) | `String` | `""` | Suffix added to all generated class names |
+| [`modelNamePrefix`](#modelnameprefix) | `String` | `""` | Prefix added only to generated bean class names |
+| [`modelNameSuffix`](#modelnamesuffix) | `String` | `""` | Suffix added only to generated bean class names |
 | [`useJsr303`](#usejsr303) | `boolean` | `false` | Add Bean Validation annotations to generated beans |
 | [`generateBuilders`](#generatebuilders) | `boolean` | `false` | Generate builder methods on bean classes |
 | [`capitalizeEnumValues`](#capitalizeenumvalues) | `boolean` | `true` | Uppercase enum constant names |
@@ -186,6 +188,46 @@ A suffix added to all generated class names (interfaces and beans).
 ```
 
 **Effect:** `BeersResource` becomes `BeersResourceDto`, `Beer` becomes `BeerDto`.
+
+---
+
+### `modelNamePrefix`
+
+A prefix added only to generated bean (model) class names. Interface names are not changed.
+
+- **Type:** `String`
+- **Default:** `""` (no prefix)
+
+```xml
+<projectSettings>
+    <javaPackage>org.example.api</javaPackage>
+    <modelNamePrefix>My</modelNamePrefix>
+</projectSettings>
+```
+
+**Effect:** `Beer` becomes `MyBeer`, `BeersResource` stays `BeersResource`.
+
+When combined with `classNamePrefix`, the class name prefix comes first: `classNamePrefix` + `modelNamePrefix` + name.
+
+---
+
+### `modelNameSuffix`
+
+A suffix added only to generated bean (model) class names. Interface names are not changed.
+
+- **Type:** `String`
+- **Default:** `""` (no suffix)
+
+```xml
+<projectSettings>
+    <javaPackage>org.example.api</javaPackage>
+    <modelNameSuffix>Dto</modelNameSuffix>
+</projectSettings>
+```
+
+**Effect:** `Beer` becomes `BeerDto`, `BeersResource` stays `BeersResource`.
+
+When combined with `classNameSuffix`, the class name suffix comes last: name + `modelNameSuffix` + `classNameSuffix`.
 
 ---
 
