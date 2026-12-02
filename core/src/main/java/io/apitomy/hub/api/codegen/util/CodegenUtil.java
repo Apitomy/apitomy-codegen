@@ -82,12 +82,29 @@ public final class CodegenUtil {
                 pname = CodegenUtil.schemaToPackageName(definition, pname);
             }
         }
-        cname = toClassName(settings, cname);
-        return pname + "." + StringUtils.capitalize(cname);
+        return pname + "." + toBeanClassName(settings, cname);
     }
 
     public static String toClassName(JaxRsProjectSettings settings, String name) {
         return settings.getClassNamePrefix() + StringUtils.capitalize(sanitizeClassName(name)) + settings.getClassNameSuffix();
+    }
+
+    /**
+     * Returns the class name of a generated bean (model). On top of the class name prefix/suffix that
+     * applies to every generated class, beans also get the bean-only prefix/suffix, in this order:
+     * {@code classNamePrefix + modelNamePrefix + name + modelNameSuffix + classNameSuffix}.
+     * <p>
+     * The result always starts with an uppercase letter, so a lowercase prefix (such as {@code my})
+     * produces the same name everywhere the bean is generated or referenced.
+     *
+     * @param settings the project settings holding the prefixes and suffixes
+     * @param name the bean name, as declared in the OpenAPI document
+     * @return the simple class name of the generated bean
+     */
+    public static String toBeanClassName(JaxRsProjectSettings settings, String name) {
+        return StringUtils.capitalize(settings.getClassNamePrefix() + settings.getModelNamePrefix()
+                + StringUtils.capitalize(sanitizeClassName(name))
+                + settings.getModelNameSuffix() + settings.getClassNameSuffix());
     }
 
     public static String sanitizeClassName(final String name) {

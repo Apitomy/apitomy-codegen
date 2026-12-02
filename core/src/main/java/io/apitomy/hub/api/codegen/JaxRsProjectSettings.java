@@ -33,6 +33,8 @@ public class JaxRsProjectSettings {
     public String javaPackage = "org.example.api";
     public String classNamePrefix = "";
     public String classNameSuffix = "";
+    public String modelNamePrefix = "";
+    public String modelNameSuffix = "";
     public String genericReturnType = null;
     protected boolean useJsr303 = false;
     protected boolean generateBuilders = false;
@@ -157,20 +159,62 @@ public class JaxRsProjectSettings {
         this.includeSpec = includeSpec;
     }
 
+    /**
+     * @return the prefix added to all generated class names, never null
+     */
     public String getClassNamePrefix() {
-        return classNamePrefix;
+        return classNamePrefix == null ? "" : classNamePrefix;
     }
 
+    /**
+     * @param classNamePrefix the prefix to add to all generated class names (interfaces and beans)
+     */
     public void setClassNamePrefix(String classNamePrefix) {
         this.classNamePrefix = classNamePrefix;
     }
 
+    /**
+     * @return the suffix added to all generated class names, never null
+     */
     public String getClassNameSuffix() {
-        return classNameSuffix;
+        return classNameSuffix == null ? "" : classNameSuffix;
     }
 
+    /**
+     * @param classNameSuffix the suffix to add to all generated class names (interfaces and beans)
+     */
     public void setClassNameSuffix(String classNameSuffix) {
         this.classNameSuffix = classNameSuffix;
+    }
+
+    /**
+     * @return the prefix added only to generated bean (model) class names, never null
+     */
+    public String getModelNamePrefix() {
+        return modelNamePrefix == null ? "" : modelNamePrefix;
+    }
+
+    /**
+     * @param modelNamePrefix the prefix to add only to generated bean (model) class names; it is
+     *        placed after the class name prefix
+     */
+    public void setModelNamePrefix(String modelNamePrefix) {
+        this.modelNamePrefix = modelNamePrefix;
+    }
+
+    /**
+     * @return the suffix added only to generated bean (model) class names, never null
+     */
+    public String getModelNameSuffix() {
+        return modelNameSuffix == null ? "" : modelNameSuffix;
+    }
+
+    /**
+     * @param modelNameSuffix the suffix to add only to generated bean (model) class names; it is
+     *        placed before the class name suffix
+     */
+    public void setModelNameSuffix(String modelNameSuffix) {
+        this.modelNameSuffix = modelNameSuffix;
     }
 
     public String getGenericReturnType() {
