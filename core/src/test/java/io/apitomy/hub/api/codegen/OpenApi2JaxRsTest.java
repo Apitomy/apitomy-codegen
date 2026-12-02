@@ -69,6 +69,27 @@ public class OpenApi2JaxRsTest extends OpenApi2TestBase {
      * Test method for {@link io.apitomy.hub.api.codegen.OpenApi2JaxRs#generate()}.
      */
     @Test
+    public void testGenerateFullModelSuffixed() throws IOException {
+        JaxRsProjectSettings settings = new JaxRsProjectSettings();
+        settings.codeOnly = false;
+        settings.artifactId = "generated-api";
+        settings.groupId = "org.example.api";
+        settings.javaPackage = "org.example.api";
+        settings.modelNamePrefix = "My";
+        settings.modelNameSuffix = "Dto";
+
+        OpenApi2JaxRs generator = new OpenApi2JaxRs();
+        generator.setSettings(settings);
+        generator.setUpdateOnly(false);
+        generator.setOpenApiDocument(getClass().getClassLoader().getResource("OpenApi2JaxRsTest/beer-api.json"));
+
+        super.doFullTest(generator, "_expected-full-model-suffixed/generated-api", false);
+    }
+
+    /**
+     * Test method for {@link io.apitomy.hub.api.codegen.OpenApi2JaxRs#generate()}.
+     */
+    @Test
     public void testGenerateFull_GatewayApi() throws IOException {
         doFullTest("OpenApi2JaxRsTest/gateway-api.json", UpdateOnly.no, Reactive.no, "_expected-gatewayApi-full/generated-api", false);
     }

@@ -312,7 +312,7 @@ public class OpenApi2JaxRs {
         // Generate the java beans from data types
         IndexedCodeWriter codeWriter = new IndexedCodeWriter();
         for (CodegenJavaBean bean : info.getBeans()) {
-            log.append("Generating Bean: " + bean.getPackage() + "." + CodegenUtil.toClassName(settings, bean.getName()) + "\r\n");
+            log.append("Generating Bean: " + bean.getPackage() + "." + CodegenUtil.toBeanClassName(settings, bean.getName()) + "\r\n");
             generateJavaBean(bean, info, codeWriter);
         }
         // Post-process generated java bean classes
@@ -1028,7 +1028,7 @@ public class OpenApi2JaxRs {
      */
     private void generateJavaBean(CodegenJavaBean bean, CodegenInfo info, IndexedCodeWriter codeWriter) throws IOException {
         JCodeModel codeModel = new JCodeModel();
-        String generatedBeanName = CodegenUtil.toClassName(settings, bean.getName());
+        String generatedBeanName = CodegenUtil.toBeanClassName(settings, bean.getName());
         String generatedBeanPackage = bean.getPackage();
         String generatedBeanFQCN = generatedBeanPackage + "." + generatedBeanName;
 
@@ -1038,7 +1038,7 @@ public class OpenApi2JaxRs {
                     public Schema create(Schema parent, String path, String refFragmentPathDelimiters) {
                         String beanClassname = schemaRefToFQCN(path);
                         for (CodegenJavaBean cgBean : info.getBeans()) {
-                            String cgBeanFQCN = cgBean.getPackage() + "." + CodegenUtil.toClassName(settings, cgBean.getName());
+                            String cgBeanFQCN = cgBean.getPackage() + "." + CodegenUtil.toBeanClassName(settings, cgBean.getName());
                             if (beanClassname.equals(cgBeanFQCN)) {
                                 Schema schema = new Schema(classnameToUri(beanClassname), cgBean.get$schema(), null);
                                 JType jclass = existingMapType(cgBean, codeModel);
