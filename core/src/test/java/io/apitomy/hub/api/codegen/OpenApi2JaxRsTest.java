@@ -66,6 +66,29 @@ public class OpenApi2JaxRsTest extends OpenApi2TestBase {
     }
 
     /**
+     * Checks that {@code modelNamePrefix} and {@code modelNameSuffix} rename only the generated beans
+     * ({@code Beer} becomes {@code MyBeerDto}), that the JAX-RS interfaces keep their names
+     * ({@code BeersResource}) and that they reference the renamed beans.
+     */
+    @Test
+    public void testGenerateFullModelPrefixedSuffixed() throws IOException {
+        JaxRsProjectSettings settings = new JaxRsProjectSettings();
+        settings.codeOnly = false;
+        settings.artifactId = "generated-api";
+        settings.groupId = "org.example.api";
+        settings.javaPackage = "org.example.api";
+        settings.modelNamePrefix = "My";
+        settings.modelNameSuffix = "Dto";
+
+        OpenApi2JaxRs generator = new OpenApi2JaxRs();
+        generator.setSettings(settings);
+        generator.setUpdateOnly(false);
+        generator.setOpenApiDocument(getClass().getClassLoader().getResource("OpenApi2JaxRsTest/beer-api.json"));
+
+        super.doFullTest(generator, "_expected-full-model-prefixed-suffixed/generated-api", false);
+    }
+
+    /**
      * Test method for {@link io.apitomy.hub.api.codegen.OpenApi2JaxRs#generate()}.
      */
     @Test
